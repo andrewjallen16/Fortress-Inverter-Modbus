@@ -1,0 +1,68 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Fortress Power Modbus",
+        "description": "How is your inverter connected?",
+        "menu_options": {
+          "tcp": "Modbus gateway over the network (TCP)",
+          "serial": "USB / RS485 adapter on this machine"
+        }
+      },
+      "tcp": {
+        "title": "Network connection",
+        "description": "Use the IP address of your RS485-to-Ethernet gateway. Turn on 'RTU over TCP' if the gateway is in transparent mode instead of Modbus TCP mode.",
+        "data": {
+          "name": "Name",
+          "host": "Host",
+          "port": "Port",
+          "slave": "Modbus unit ID",
+          "rtu_over_tcp": "RTU over TCP (transparent gateway)"
+        }
+      },
+      "serial": {
+        "title": "Serial connection",
+        "data": {
+          "name": "Name",
+          "serial_port": "Serial port (e.g. /dev/ttyUSB0)",
+          "baudrate": "Baud rate",
+          "slave": "Modbus unit ID"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not get an answer from the inverter. Check address, unit ID and wiring (A/B swapped is common).",
+      "unsupported": "The device answered but refused the standard register read. It may use a different register layout.",
+      "unknown": "Unexpected error, see the Home Assistant log."
+    },
+    "abort": {
+      "already_configured": "This inverter is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_interval": "Update interval (seconds)",
+          "battery_count": "Number of batteries (0 = detect automatically)",
+          "enable_writes": "Allow changing inverter settings"
+        },
+        "data_description": {
+          "enable_writes": "Off by default. Wrong settings can discharge or damage your battery; only turn this on if you understand what each setting does."
+        }
+      }
+    }
+  },
+  "services": {
+    "read_registers": {
+      "name": "Read registers",
+      "description": "Read raw registers from the inverter and return them (never writes).",
+      "fields": {
+        "entry_id": {"name": "Config entry ID", "description": "Only needed if you have more than one inverter."},
+        "register_type": {"name": "Register type", "description": "Input (live data) or holding (settings)."},
+        "address": {"name": "Start address", "description": "First register to read."},
+        "count": {"name": "Count", "description": "Number of registers (1-40)."}
+      }
+    }
+  }
+}

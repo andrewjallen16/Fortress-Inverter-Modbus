@@ -1,0 +1,37 @@
+read_registers:
+  name: Read registers
+  description: >-
+    Read raw registers from the inverter and return them. Useful for checking
+    whether a Fortress model uses the same register layout as LuxPower / EG4.
+    This service never writes anything.
+  fields:
+    entry_id:
+      name: Config entry ID
+      description: Only needed if you have more than one inverter.
+      required: false
+      selector:
+        text:
+    register_type:
+      name: Register type
+      required: true
+      default: input
+      selector:
+        select:
+          options: [input, holding]
+    address:
+      name: Start address
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 65535
+          mode: box
+    count:
+      name: Count
+      description: Number of registers (1-40).
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 40
+          mode: box

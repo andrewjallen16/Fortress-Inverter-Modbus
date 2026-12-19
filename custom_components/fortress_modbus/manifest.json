@@ -1,0 +1,21 @@
+{
+  "domain": "fortress_modbus",
+  "name": "Fortress Power Modbus",
+  "codeowners": [
+    "@andrewjallen16"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/andrewjallen16/fortress-modbus",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/andrewjallen16/fortress-modbus/issues",
+  "loggers": [
+    "pymodbus"
+  ],
+  "requirements": [
+    "pymodbus>=3.8.0",
+    "pyserial>=3.5"
+  ],
+  "version": "0.1.0"
+}
