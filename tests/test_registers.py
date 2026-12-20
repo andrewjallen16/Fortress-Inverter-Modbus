@@ -54,7 +54,7 @@ def test_split_byte_register(raw):
 
 
 def test_signed_values(raw):
-    assert raw["bms_current"] == -13.0
+    assert raw["bms_current"] == -1.3  # 0.01 A per the Lux protocol
     assert raw["bms_max_cell_temperature"] == 26.5
 
 
@@ -133,3 +133,40 @@ def test_derive_is_safe_on_empty_data():
     data: dict = {}
     r.derive(data)
     assert "pv_power" not in data and "battery_power" not in data
+
+
+@pytest.mark.parametrize(
+    ("raw_value", "expected"),
+    [(998, 0.998), (1000, 1.0), (0, 0.0), (1050, -0.05), (1999, -0.999), (2000, None), (65535, None)],
+)
+def test_power_factor_encoding(raw_value, expected):
+    field = r.FIELD_BY_KEY["power_factor"]
+    assert field.decode([raw_value], 19) == (pytest.approx(expected) if expected is not None else None)
+
+
+def test_pv_cumulative_energy_per_string(raw):
+    assert raw["pv1_energy_total"] == 0x0001_1234 / 10
+    assert raw["pv2_energy_total"] == 300.0
+    assert raw["pv3_energy_total"] == 0.0
+
+
+def test_us_split_phase_legs(raw):
+    assert raw["grid_voltage_l1n"] == 120.2
+    assert raw["grid_voltage_l2n"] == 119.9
+    assert raw["grid_import_power_l1n"] == 410
+
+
+def test_new_read_blocks_do_not_straddle_a_40_register_group():
+    for b in (*r.INPUT_BLOCKS, *r.HOLDING_BLOCKS):
+        assert b.start // 40 == (b.start + b.count - 1) // 40, b
+
+
+def test_fault_and_warning_tables_follow_the_lux_spec():
+    from custom_components.fortress_modbus.const import FAULT_CODES, WARNING_CODES, decode_bitmask
+
+    assert decode_bitmask(1 << 20, FAULT_CODES) == "EPS connection fault"
+    assert decode_bitmask(1 << 29, FAULT_CODES) == "Parallel synchronisation trigger signal lost"
+    assert decode_bitmask(1 << 28, WARNING_CODES) == "EPS overload"
+    assert decode_bitmask(1 << 16, WARNING_CODES) == "No AC connection"
+    assert decode_bitmask(0, FAULT_CODES) == "None"
+    assert "Unknown" in decode_bitmask(1 << 5, FAULT_CODES)  # reserved bit

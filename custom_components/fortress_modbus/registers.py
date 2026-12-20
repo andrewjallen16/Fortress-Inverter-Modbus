@@ -34,6 +34,7 @@ U32: Final = "u32"  # two registers, LOW word first
 LOW_BYTE: Final = "lo"
 HIGH_BYTE: Final = "hi"
 BITS: Final = "bits"
+POWER_FACTOR: Final = "pf"  # 1..1000 = +x/1000, 1001..1999 = -(x-1000)/1000
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,6 +72,13 @@ class Field:
             value = raw >> 8
         elif self.kind == BITS:
             value = (raw >> self.shift) & self.mask
+        elif self.kind == POWER_FACTOR:
+            if raw <= 1000:
+                value = raw / 1000
+            elif raw < 2000:
+                value = (1000 - raw) / 1000
+            else:
+                return None
         else:  # pragma: no cover - guarded by tests
             raise ValueError(f"Unknown field kind {self.kind}")
         if self.scale != 1.0:
@@ -132,7 +140,7 @@ INPUT_FIELDS: Final[tuple[Field, ...]] = (
     _f("inverter_power", 16),
     _f("ac_charge_power", 17),
     _f("inverter_current", 18, scale=0.01),
-    _f("power_factor", 19, scale=0.001),
+    _f("power_factor", 19, POWER_FACTOR),
     _f("eps_voltage_r", 20, scale=0.1, valid_max=400),
     _f("eps_voltage_s", 21, scale=0.1, valid_max=400),
     _f("eps_voltage_t", 22, scale=0.1, valid_max=400),
@@ -179,7 +187,7 @@ INPUT_FIELDS: Final[tuple[Field, ...]] = (
     _f("bms_discharge_cutoff_voltage", 84, scale=0.1),
     _f("battery_parallel_count", 96),
     _f("battery_capacity_ah", 97),
-    _f("bms_current", 98, S16, 0.1),
+    _f("bms_current", 98, S16, 0.01),  # 0.01 A per Lux protocol V20
     _f("bms_fault_code", 99),
     _f("bms_warning_code", 100),
     _f("bms_max_cell_voltage", 101, scale=0.001),
@@ -199,6 +207,19 @@ INPUT_FIELDS: Final[tuple[Field, ...]] = (
     _f("eps_l1n_power", 129),
     _f("eps_l2n_power", 130),
     _f("ac_coupled_power", 153),
+    # --- 193..204 : per-leg values on split-phase (US) models ----------------
+    _f("grid_voltage_l1n", 193, scale=0.1, valid_max=400),
+    _f("grid_voltage_l2n", 194, scale=0.1, valid_max=400),
+    _f("generator_voltage_l1n", 195, scale=0.1, valid_max=400),
+    _f("generator_voltage_l2n", 196, scale=0.1, valid_max=400),
+    _f("inverter_power_l1n", 197),
+    _f("inverter_power_l2n", 198),
+    _f("ac_charge_power_l1n", 199),
+    _f("ac_charge_power_l2n", 200),
+    _f("grid_export_power_l1n", 201),
+    _f("grid_export_power_l2n", 202),
+    _f("grid_import_power_l1n", 203),
+    _f("grid_import_power_l2n", 204),
     # --- 170.. : load --------------------------------------------------------
     _f("load_power", 170),
     _f("load_energy_today", 171, scale=0.1),
@@ -213,6 +234,9 @@ INPUT_BLOCKS: Final[tuple[Block, ...]] = (
     Block(INPUT, 80, 40),
     Block(INPUT, 120, 40),
     Block(INPUT, 170, 4),
+    # Each read must stay inside one 40-register group (160-199, 200-239).
+    Block(INPUT, 193, 7),
+    Block(INPUT, 200, 5),
 )
 # The first block is what tells us the inverter is alive.
 CORE_BLOCK: Final = INPUT_BLOCKS[0]

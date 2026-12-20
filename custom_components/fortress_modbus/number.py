@@ -18,9 +18,9 @@ from .registers import FIELD_BY_KEY
 CFG = EntityCategory.CONFIG
 
 
-def _pct(key, name, *, on=True, icon=None):
+def _pct(key, name, *, on=True, icon=None, lo=0, hi=100):
     return NumberEntityDescription(
-        key=key, name=name, native_min_value=0, native_max_value=100, native_step=1,
+        key=key, name=name, native_min_value=lo, native_max_value=hi, native_step=1,
         native_unit_of_measurement=PERCENTAGE, mode=NumberMode.BOX, entity_category=CFG,
         entity_registry_enabled_default=on, icon=icon,
     )
@@ -28,7 +28,7 @@ def _pct(key, name, *, on=True, icon=None):
 
 def _amps(key, name):
     return NumberEntityDescription(
-        key=key, name=name, native_min_value=0, native_max_value=250, native_step=1,
+        key=key, name=name, native_min_value=0, native_max_value=140, native_step=1,
         native_unit_of_measurement=UnitOfElectricCurrent.AMPERE, device_class=NumberDeviceClass.CURRENT,
         mode=NumberMode.BOX, entity_category=CFG, entity_registry_enabled_default=False,
     )
@@ -37,13 +37,13 @@ def _amps(key, name):
 DESCRIPTIONS = (
     _pct("ac_charge_power_percent", "AC charge power", icon="mdi:transmission-tower-import"),
     _pct("ac_charge_soc_limit", "AC charge SOC limit", icon="mdi:battery-charging-high"),
-    _pct("ac_charge_start_soc", "AC charge start SOC", on=False),
+    _pct("ac_charge_start_soc", "AC charge start SOC", on=False, hi=90),
     _pct("ac_charge_end_soc", "AC charge end SOC", on=False),
     _pct("charge_power_percent", "Charge power limit", on=False),
     _pct("discharge_power_percent", "Discharge power limit", on=False),
     _pct("forced_discharge_power_percent", "Forced discharge power", on=False),
     _pct("forced_discharge_stop_soc", "Forced discharge stop SOC", on=False),
-    _pct("ongrid_discharge_cutoff_soc", "On-grid discharge cut-off SOC", icon="mdi:battery-arrow-down-outline"),
+    _pct("ongrid_discharge_cutoff_soc", "On-grid discharge cut-off SOC", icon="mdi:battery-arrow-down-outline", lo=10, hi=90),
     _pct("offgrid_discharge_cutoff_soc", "Off-grid discharge cut-off SOC", icon="mdi:battery-arrow-down-outline"),
     _amps("charge_current_limit", "Charge current limit"),
     _amps("discharge_current_limit", "Discharge current limit"),

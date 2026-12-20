@@ -23,6 +23,8 @@ INPUT_SNAPSHOT: dict[int, int] = {
     38: 3900, 39: 3900,
     # lifetime totals (u32 low word first, x10)
     40: 0x1234, 41: 0x0001,       # pv1 total = (1<<16 | 0x1234)/10
+    42: 3000, 43: 0,              # pv2 total = 300.0 kWh
+    44: 0, 45: 0,                 # pv3 total = 0.0 kWh
     46: 5000, 56: 100, 58: 250,
     60: 0, 61: 0, 62: 1 << 0, 63: 0,  # warning: battery comm failure (bit0)
     64: 41, 65: 38, 66: 39, 67: 25,
@@ -30,6 +32,7 @@ INPUT_SNAPSHOT: dict[int, int] = {
     77: 0,
     81: 10000, 82: 10000, 83: 576, 84: 480,
     96: 2, 97: 210, 98: (65536 - 130), 101: 3340, 102: 3331, 103: 265, 104: 241, 106: 42,
+    193: 1202, 194: 1199, 201: 0, 202: 0, 203: 410, 204: 395,   # US split-phase legs
     170: 3050, 171: 211, 172: 90000 & 0xFFFF, 173: 90000 >> 16,
 }
 
@@ -72,7 +75,7 @@ class FakeInverter:
     exception 2 (illegal data address), exactly like a real inverter does."""
 
     def __init__(self, batteries: int = 2, unsupported_input: tuple[range, ...] = ()) -> None:
-        self.input: dict[int, int] = {a: 0 for a in range(0, 200)}
+        self.input: dict[int, int] = {a: 0 for a in range(0, 240)}
         self.input.update(INPUT_SNAPSHOT)
         self.holding: dict[int, int] = {a: 0 for a in range(0, 200)}
         self.holding.update(HOLDING_SNAPSHOT)

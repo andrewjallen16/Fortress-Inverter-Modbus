@@ -11,9 +11,13 @@ whose register knowledge it builds on (hence the GPL-3.0 license).
 > but I could not test on a physical Fortress unit. Read "First run" below - it takes
 > two minutes and tells you whether your model matches.
 
+> The register map has been cross-checked against Lux Power's *Modbus RTU Protocol* document
+> (V20, 2025-03-27). Items the document doesn't cover, such as the per-battery blocks at
+> input registers 5000+, come from community knowledge of the EG4/LuxPower family.
+
 ## What it gives you
 
-* **Inverter**: PV power/voltage per string, battery power/voltage/SOC, grid import/export,
+* **Inverter**: PV power/voltage per string, lifetime energy per string (Energy cumulative PV1/PV2/PV3), battery power/voltage/SOC, grid import/export,
   load, backup (EPS) output, generator, temperatures, status, fault and warning text,
   daily and lifetime energy (ready for the Energy dashboard).
 * **Batteries**: every pack the inverter sees becomes its own device with SOC, SOH, voltage,
